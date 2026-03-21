@@ -18,6 +18,7 @@ interface Product {
   striked_price: number;
   image_url: string;
   description: string;
+  reviews: { name: string; text: string; rating: number }[];
 }
 
 interface Program {
