@@ -93,12 +93,17 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
   const [signupPassword, setSignupPassword] = useState("");
   const [signingUp, setSigningUp] = useState(false);
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignup = async () => {
     setSigningUp(true);
     const { data, error } = await supabase.auth.signUp({ email: signupEmail, password: signupPassword });
-    if (error) toast.error(error.message);
-    else if (data.user) { toast.success("Account created!"); onLogin(data.user); }
+    if (error) {
+      toast.error(error.message);
+    } else if (data.user) {
+      toast.success("Account created! You can now sign in.");
+      setEmail(signupEmail);
+      setPassword(signupPassword);
+      setShowSignup(false);
+    }
     setSigningUp(false);
   };
 
