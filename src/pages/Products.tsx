@@ -2,14 +2,23 @@ import { useState, useEffect } from "react";
 import { ShoppingCart } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { whatsappLink } from "@/components/WhatsAppFloat";
-import { type Product, getProducts, seedDefaultData } from "@/lib/defaultData";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  image_url: string;
+  description: string;
+}
 
 const ProductsPage = () => {
   const [products, setProducts] = useState<Product[]>([]);
 
   useEffect(() => {
-    seedDefaultData();
-    setProducts(getProducts());
+    supabase.from("products").select("*").order("created_at").then(({ data }) => {
+      setProducts((data || []) as Product[]);
+    });
   }, []);
 
   return (
@@ -30,9 +39,9 @@ const ProductsPage = () => {
             {products.map((p, i) => (
               <ScrollReveal key={p.id} delay={i * 100}>
                 <div className="group overflow-hidden rounded-2xl bg-card shadow-[var(--card-shadow)] transition-shadow duration-300 hover:shadow-[var(--card-shadow-hover)] border border-border/50">
-                  {p.image && (
+                  {p.image_url && (
                     <div className="aspect-[3/4] overflow-hidden bg-secondary">
-                      <img src={p.image} alt={p.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <img src={p.image_url} alt={p.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     </div>
                   )}
                   <div className="p-6">

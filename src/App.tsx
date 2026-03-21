@@ -12,6 +12,7 @@ import ProductsPage from "./pages/Products";
 import ProgramsPage from "./pages/Programs";
 import ContactPage from "./pages/Contact";
 import AdminPage from "./pages/Admin";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
