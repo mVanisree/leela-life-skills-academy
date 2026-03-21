@@ -169,6 +169,7 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
         </button>
         <button type="button" onClick={() => setShowForgot(true)} className="w-full text-sm text-primary hover:underline">
           Forgot Password?
+        </button>
       </form>
     </div>
   );
