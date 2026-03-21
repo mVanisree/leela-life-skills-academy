@@ -2,14 +2,25 @@ import { useState, useEffect } from "react";
 import { Star, ArrowRight } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { whatsappLink } from "@/components/WhatsAppFloat";
-import { type Program, getPrograms, seedDefaultData } from "@/lib/defaultData";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Program {
+  id: string;
+  title: string;
+  price: number;
+  image_url: string;
+  description: string;
+  duration: string;
+  reviews: { name: string; text: string; rating: number }[];
+}
 
 const ProgramsPage = () => {
   const [programs, setPrograms] = useState<Program[]>([]);
 
   useEffect(() => {
-    seedDefaultData();
-    setPrograms(getPrograms());
+    supabase.from("programs").select("*").order("created_at").then(({ data }) => {
+      setPrograms((data || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Program[]);
+    });
   }, []);
 
   return (
@@ -46,8 +57,8 @@ const ProgramsPage = () => {
                   {p.reviews && p.reviews.length > 0 && (
                     <div className="mt-5 space-y-3 border-t border-border pt-5">
                       <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reviews</p>
-                      {p.reviews.map((r) => (
-                        <div key={r.name} className="rounded-xl bg-secondary/50 p-3">
+                      {p.reviews.map((r, idx) => (
+                        <div key={idx} className="rounded-xl bg-secondary/50 p-3">
                           <div className="flex gap-0.5">
                             {Array.from({ length: r.rating }).map((_, j) => (
                               <Star key={j} className="h-3 w-3 fill-amber-400 text-amber-400" />

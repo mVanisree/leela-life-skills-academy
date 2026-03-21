@@ -1,42 +1,145 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { User } from "@supabase/supabase-js";
 import {
   LayoutDashboard, Package, GraduationCap, LogOut, Plus, Pencil, Trash2,
-  Menu, X, Save, XCircle, Eye, Star,
+  Menu, X, Save, XCircle, Star, Upload, Lock, Image as ImageIcon,
 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  type Product, type Program,
-  getProducts, getPrograms, saveProducts, savePrograms, seedDefaultData,
-} from "@/lib/defaultData";
 
-const ADMIN_EMAIL = "mleelakoteswari@gmail.com";
-const ADMIN_PASS = "LeelaKoteswari";
-const AUTH_KEY = "leela_admin_auth";
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  image_url: string;
+  description: string;
+}
+
+interface Program {
+  id: string;
+  title: string;
+  price: number;
+  image_url: string;
+  description: string;
+  duration: string;
+  reviews: { name: string; text: string; rating: number }[];
+}
+
+/* ─── IMAGE UPLOAD HELPER ─── */
+const uploadImage = async (file: File): Promise<string> => {
+  const ext = file.name.split(".").pop();
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const { error } = await supabase.storage.from("images").upload(path, file);
+  if (error) throw error;
+  const { data } = supabase.storage.from("images").getPublicUrl(path);
+  return data.publicUrl;
+};
+
+/* ─── IMAGE UPLOAD COMPONENT ─── */
+const ImageUpload = ({ currentUrl, onUploaded }: { currentUrl: string; onUploaded: (url: string) => void }) => {
+  const [preview, setPreview] = useState(currentUrl);
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPreview(URL.createObjectURL(file));
+    setUploading(true);
+    try {
+      const url = await uploadImage(file);
+      onUploaded(url);
+      setPreview(url);
+      toast.success("Image uploaded");
+    } catch {
+      toast.error("Failed to upload image");
+      setPreview(currentUrl);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      {preview && (
+        <div className="relative aspect-video w-full max-w-xs overflow-hidden rounded-xl border border-border bg-secondary">
+          <img src={preview} alt="Preview" className="h-full w-full object-cover" />
+        </div>
+      )}
+      <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-muted-foreground hover:bg-secondary transition-colors">
+        <Upload className="h-4 w-4" />
+        {uploading ? "Uploading…" : "Choose Image"}
+        <input type="file" accept="image/*" onChange={handleFile} className="hidden" disabled={uploading} />
+      </label>
+    </div>
+  );
+};
 
 /* ─── LOGIN ─── */
-const LoginForm = ({ onLogin }: { onLogin: () => void }) => {
+const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
-        sessionStorage.setItem(AUTH_KEY, "true");
-        toast.success("Welcome back, Admin!");
-        onLogin();
-      } else {
-        toast.error("Invalid login credentials");
-      }
-      setLoading(false);
-    }, 800);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      toast.error("Invalid login credentials");
+    } else if (data.user) {
+      toast.success("Welcome back, Admin!");
+      onLogin(data.user);
+    }
+    setLoading(false);
   };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail) return;
+    setSending(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("Password reset link sent to your email");
+      setShowForgot(false);
+    }
+    setSending(false);
+  };
+
+  if (showForgot) {
+    return (
+      <div className="flex min-h-[80vh] items-center justify-center px-4">
+        <form onSubmit={handleForgotPassword} className="w-full max-w-md space-y-5 rounded-2xl bg-card p-8 shadow-lg border border-border">
+          <div className="text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+              <Lock className="h-7 w-7 text-primary" />
+            </div>
+            <h1 className="font-heading text-2xl font-bold text-foreground">Reset Password</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Enter your email to receive a reset link</p>
+          </div>
+          <input type="email" placeholder="Email" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} required
+            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
+          <button type="submit" disabled={sending}
+            className="w-full rounded-xl bg-hero-gradient py-3 text-sm font-semibold text-primary-foreground transition-all active:scale-[0.97] disabled:opacity-60">
+            {sending ? "Sending…" : "Send Reset Link"}
+          </button>
+          <button type="button" onClick={() => setShowForgot(false)} className="w-full text-sm text-primary hover:underline">
+            Back to Login
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4">
@@ -60,18 +163,59 @@ const LoginForm = ({ onLogin }: { onLogin: () => void }) => {
             </span>
           ) : "Sign In"}
         </button>
+        <button type="button" onClick={() => setShowForgot(true)} className="w-full text-sm text-primary hover:underline">
+          Forgot Password?
+        </button>
       </form>
     </div>
   );
 };
 
+/* ─── CHANGE PASSWORD ─── */
+const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
+  const [newPassword, setNewPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    if (newPassword !== confirm) { toast.error("Passwords do not match"); return; }
+    setLoading(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) toast.error(error.message);
+    else { toast.success("Password updated successfully"); onClose(); }
+    setLoading(false);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <h3 className="font-heading text-lg font-semibold text-foreground">Change Password</h3>
+      <input type="password" placeholder="New Password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required
+        className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <input type="password" placeholder="Confirm New Password" value={confirm} onChange={e => setConfirm(e.target.value)} required
+        className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={loading}
+          className="flex items-center gap-2 rounded-xl bg-hero-gradient px-5 py-2.5 text-sm font-semibold text-primary-foreground active:scale-[0.97] transition-transform disabled:opacity-60">
+          <Lock className="h-4 w-4" /> {loading ? "Updating…" : "Update Password"}
+        </button>
+        <button type="button" onClick={onClose} className="flex items-center gap-2 rounded-xl border border-border px-5 py-2.5 text-sm text-muted-foreground hover:bg-secondary transition-colors">
+          <XCircle className="h-4 w-4" /> Cancel
+        </button>
+      </div>
+    </form>
+  );
+};
+
 /* ─── SIDEBAR ─── */
-type Tab = "dashboard" | "products" | "programs";
+type Tab = "dashboard" | "products" | "programs" | "settings";
 
 const sidebarItems: { key: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { key: "products", label: "Products", icon: Package },
   { key: "programs", label: "Programs", icon: GraduationCap },
+  { key: "settings", label: "Settings", icon: Lock },
 ];
 
 const Sidebar = ({ tab, setTab, onLogout, open, setOpen }: {
@@ -103,15 +247,15 @@ const Sidebar = ({ tab, setTab, onLogout, open, setOpen }: {
 );
 
 /* ─── PRODUCT FORM ─── */
-const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave: (p: Product) => void; onCancel: () => void }) => {
+const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave: (p: Omit<Product, "id"> & { id?: string }) => void; onCancel: () => void }) => {
   const [name, setName] = useState(item?.name || "");
   const [price, setPrice] = useState(item?.price?.toString() || "");
-  const [image, setImage] = useState(item?.image || "");
+  const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ id: item?.id || Date.now().toString(), name, price: Number(price), image, description });
+    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), image_url: imageUrl, description });
   };
 
   return (
@@ -119,7 +263,7 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
       <h3 className="font-heading text-lg font-semibold text-foreground">{item ? "Edit Product" : "Add Product"}</h3>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Product Name" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
       <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
-      <input value={image} onChange={e => setImage(e.target.value)} placeholder="Image URL" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="flex items-center gap-2 rounded-xl bg-hero-gradient px-5 py-2.5 text-sm font-semibold text-primary-foreground active:scale-[0.97] transition-transform">
@@ -134,10 +278,10 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
 };
 
 /* ─── PROGRAM FORM ─── */
-const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave: (p: Program) => void; onCancel: () => void }) => {
+const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave: (p: Omit<Program, "id"> & { id?: string }) => void; onCancel: () => void }) => {
   const [title, setTitle] = useState(item?.title || "");
   const [price, setPrice] = useState(item?.price?.toString() || "");
-  const [image, setImage] = useState(item?.image || "");
+  const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
   const [duration, setDuration] = useState(item?.duration || "");
   const [reviewsText, setReviewsText] = useState(item?.reviews?.map(r => `${r.name}: ${r.text}`).join("\n") || "");
@@ -145,10 +289,10 @@ const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave:
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const reviews = reviewsText.split("\n").filter(Boolean).map(line => {
-      const [name, ...rest] = line.split(":");
-      return { name: name.trim(), text: rest.join(":").trim(), rating: 5 };
+      const [rName, ...rest] = line.split(":");
+      return { name: rName.trim(), text: rest.join(":").trim(), rating: 5 };
     });
-    onSave({ id: item?.id || Date.now().toString(), title, price: Number(price), image, description, duration, reviews });
+    onSave({ ...(item?.id ? { id: item.id } : {}), title, price: Number(price), image_url: imageUrl, description, duration, reviews });
   };
 
   return (
@@ -159,7 +303,7 @@ const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave:
         <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
         <input value={duration} onChange={e => setDuration(e.target.value)} placeholder="Duration (e.g. 1 Month)" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
       </div>
-      <input value={image} onChange={e => setImage(e.target.value)} placeholder="Image URL" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
       <textarea value={reviewsText} onChange={e => setReviewsText(e.target.value)} placeholder="Reviews (one per line — Name: Review text)" rows={3} className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
       <div className="flex flex-wrap gap-2">
@@ -198,33 +342,35 @@ const DashboardView = ({ products, programs }: { products: Product[]; programs: 
     <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
       <h3 className="font-heading text-lg font-semibold text-foreground mb-3">Quick Overview</h3>
       <p className="text-sm text-muted-foreground leading-relaxed">
-        Welcome to the admin panel. Use the sidebar to manage your products and programs. All data is saved in your browser and persists after refresh.
+        Welcome to the admin panel. Use the sidebar to manage your products and programs. All data is stored securely in the cloud.
       </p>
     </div>
   </div>
 );
 
 /* ─── PRODUCTS VIEW ─── */
-const ProductsView = ({ products, setProducts }: { products: Product[]; setProducts: (p: Product[]) => void }) => {
+const ProductsView = ({ products, reload }: { products: Product[]; reload: () => void }) => {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const handleSave = (p: Product) => {
-    const updated = editing ? products.map(i => i.id === p.id ? p : i) : [...products, p];
-    setProducts(updated);
-    saveProducts(updated);
-    setShowForm(false);
-    setEditing(null);
-    toast.success(editing ? "Product updated" : "Product added");
+  const handleSave = async (p: Omit<Product, "id"> & { id?: string }) => {
+    if (p.id) {
+      const { error } = await supabase.from("products").update({ name: p.name, price: p.price, image_url: p.image_url, description: p.description }).eq("id", p.id);
+      if (error) { toast.error("Failed to update"); return; }
+      toast.success("Product updated");
+    } else {
+      const { error } = await supabase.from("products").insert({ name: p.name, price: p.price, image_url: p.image_url, description: p.description });
+      if (error) { toast.error("Failed to add"); return; }
+      toast.success("Product added");
+    }
+    setShowForm(false); setEditing(null); reload();
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteId) return;
-    const updated = products.filter(i => i.id !== deleteId);
-    setProducts(updated);
-    saveProducts(updated);
-    setDeleteId(null);
+    await supabase.from("products").delete().eq("id", deleteId);
+    setDeleteId(null); reload();
     toast.success("Product deleted");
   };
 
@@ -239,19 +385,18 @@ const ProductsView = ({ products, setProducts }: { products: Product[]; setProdu
           </button>
         )}
       </div>
-
       {showForm && <ProductForm item={editing} onSave={handleSave} onCancel={() => { setShowForm(false); setEditing(null); }} />}
-
-      {products.length === 0 && !showForm && (
-        <p className="py-12 text-center text-muted-foreground">No products yet. Click "Add Product" to get started.</p>
-      )}
-
+      {products.length === 0 && !showForm && <p className="py-12 text-center text-muted-foreground">No products yet.</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {products.map(p => (
           <div key={p.id} className="group flex flex-col rounded-2xl border border-border bg-card shadow-sm overflow-hidden transition-shadow hover:shadow-md">
-            {p.image && (
+            {p.image_url ? (
               <div className="aspect-video overflow-hidden bg-secondary">
-                <img src={p.image} alt={p.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <img src={p.image_url} alt={p.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              </div>
+            ) : (
+              <div className="aspect-video flex items-center justify-center bg-secondary">
+                <ImageIcon className="h-10 w-10 text-muted-foreground/30" />
               </div>
             )}
             <div className="flex flex-1 flex-col p-4">
@@ -260,31 +405,17 @@ const ProductsView = ({ products, setProducts }: { products: Product[]; setProdu
               <div className="mt-3 flex items-center justify-between">
                 <span className="text-lg font-bold text-primary">₹{p.price}</span>
                 <div className="flex gap-1">
-                  <button onClick={() => { setEditing(p); setShowForm(true); }}
-                    className="rounded-lg p-2 text-muted-foreground hover:bg-secondary transition-colors active:scale-95">
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button onClick={() => setDeleteId(p.id)}
-                    className="rounded-lg p-2 text-destructive hover:bg-destructive/10 transition-colors active:scale-95">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <button onClick={() => { setEditing(p); setShowForm(true); }} className="rounded-lg p-2 text-muted-foreground hover:bg-secondary transition-colors"><Pencil className="h-4 w-4" /></button>
+                  <button onClick={() => setDeleteId(p.id)} className="rounded-lg p-2 text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             </div>
           </div>
         ))}
       </div>
-
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to delete?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone. The product will be permanently removed.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
-          </AlertDialogFooter>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete this product?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
@@ -292,26 +423,29 @@ const ProductsView = ({ products, setProducts }: { products: Product[]; setProdu
 };
 
 /* ─── PROGRAMS VIEW ─── */
-const ProgramsView = ({ programs, setPrograms }: { programs: Program[]; setPrograms: (p: Program[]) => void }) => {
+const ProgramsView = ({ programs, reload }: { programs: Program[]; reload: () => void }) => {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Program | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const handleSave = (p: Program) => {
-    const updated = editing ? programs.map(i => i.id === p.id ? p : i) : [...programs, p];
-    setPrograms(updated);
-    savePrograms(updated);
-    setShowForm(false);
-    setEditing(null);
-    toast.success(editing ? "Program updated" : "Program added");
+  const handleSave = async (p: Omit<Program, "id"> & { id?: string }) => {
+    const payload = { title: p.title, price: p.price, image_url: p.image_url, description: p.description, duration: p.duration, reviews: p.reviews as any };
+    if (p.id) {
+      const { error } = await supabase.from("programs").update(payload).eq("id", p.id);
+      if (error) { toast.error("Failed to update"); return; }
+      toast.success("Program updated");
+    } else {
+      const { error } = await supabase.from("programs").insert(payload);
+      if (error) { toast.error("Failed to add"); return; }
+      toast.success("Program added");
+    }
+    setShowForm(false); setEditing(null); reload();
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteId) return;
-    const updated = programs.filter(i => i.id !== deleteId);
-    setPrograms(updated);
-    savePrograms(updated);
-    setDeleteId(null);
+    await supabase.from("programs").delete().eq("id", deleteId);
+    setDeleteId(null); reload();
     toast.success("Program deleted");
   };
 
@@ -326,104 +460,106 @@ const ProgramsView = ({ programs, setPrograms }: { programs: Program[]; setProgr
           </button>
         )}
       </div>
-
       {showForm && <ProgramForm item={editing} onSave={handleSave} onCancel={() => { setShowForm(false); setEditing(null); }} />}
-
-      {programs.length === 0 && !showForm && (
-        <p className="py-12 text-center text-muted-foreground">No programs yet. Click "Add Program" to get started.</p>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2">
+      {programs.length === 0 && !showForm && <p className="py-12 text-center text-muted-foreground">No programs yet.</p>}
+      <div className="grid gap-4 lg:grid-cols-2">
         {programs.map(p => (
-          <div key={p.id} className="group flex flex-col rounded-2xl border border-border bg-card shadow-sm overflow-hidden transition-shadow hover:shadow-md">
-            {p.image && (
-              <div className="aspect-video overflow-hidden bg-secondary">
-                <img src={p.image} alt={p.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+          <div key={p.id} className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-heading text-lg font-semibold text-foreground">{p.title}</h3>
+                {p.duration && <span className="mt-1 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{p.duration}</span>}
+              </div>
+              <span className="text-xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
+            </div>
+            <p className="mt-3 flex-1 text-sm text-muted-foreground line-clamp-3">{p.description}</p>
+            {p.reviews?.length > 0 && (
+              <div className="mt-4 space-y-2 border-t border-border pt-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reviews ({p.reviews.length})</p>
+                {p.reviews.slice(0, 2).map((r, i) => (
+                  <div key={i} className="rounded-xl bg-secondary/50 p-2">
+                    <div className="flex gap-0.5">{Array.from({ length: r.rating }).map((_, j) => <Star key={j} className="h-3 w-3 fill-amber-400 text-amber-400" />)}</div>
+                    <p className="mt-1 text-xs text-muted-foreground italic">"{r.text}"</p>
+                    <p className="text-xs font-semibold text-foreground">{r.name}</p>
+                  </div>
+                ))}
               </div>
             )}
-            <div className="flex flex-1 flex-col p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold text-foreground line-clamp-1">{p.title}</h3>
-                <span className="shrink-0 text-lg font-bold text-primary">₹{p.price}</span>
-              </div>
-              {p.duration && <span className="mt-1 inline-block w-fit rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">{p.duration}</span>}
-              <p className="mt-2 flex-1 text-xs text-muted-foreground line-clamp-2">{p.description}</p>
-              {p.reviews && p.reviews.length > 0 && (
-                <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                  <Eye className="h-3 w-3" /> {p.reviews.length} review{p.reviews.length > 1 ? "s" : ""}
-                </div>
-              )}
-              <div className="mt-3 flex justify-end gap-1">
-                <button onClick={() => { setEditing(p); setShowForm(true); }}
-                  className="rounded-lg p-2 text-muted-foreground hover:bg-secondary transition-colors active:scale-95">
-                  <Pencil className="h-4 w-4" />
-                </button>
-                <button onClick={() => setDeleteId(p.id)}
-                  className="rounded-lg p-2 text-destructive hover:bg-destructive/10 transition-colors active:scale-95">
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
+            <div className="mt-4 flex gap-2">
+              <button onClick={() => { setEditing(p); setShowForm(true); }} className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary transition-colors"><Pencil className="h-4 w-4" /> Edit</button>
+              <button onClick={() => setDeleteId(p.id)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="h-4 w-4" /> Delete</button>
             </div>
           </div>
         ))}
       </div>
-
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to delete?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone. The program will be permanently removed.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
-          </AlertDialogFooter>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete this program?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
   );
 };
 
-/* ─── MAIN PAGE ─── */
+/* ─── MAIN ADMIN PAGE ─── */
 const AdminPage = () => {
-  const [authed, setAuthed] = useState(sessionStorage.getItem(AUTH_KEY) === "true");
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
 
-  useEffect(() => {
-    seedDefaultData();
-    setProducts(getProducts());
-    setPrograms(getPrograms());
+  const fetchData = useCallback(async () => {
+    const [{ data: prods }, { data: progs }] = await Promise.all([
+      supabase.from("products").select("*").order("created_at"),
+      supabase.from("programs").select("*").order("created_at"),
+    ]);
+    setProducts((prods || []) as Product[]);
+    setPrograms((progs || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Program[]);
   }, []);
 
-  const handleLogout = () => {
-    sessionStorage.removeItem(AUTH_KEY);
-    setAuthed(false);
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (user) fetchData();
+  }, [user, fetchData]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
     toast.success("Logged out");
   };
 
-  if (!authed) return <LoginForm onLogin={() => setAuthed(true)} />;
+  if (loading) {
+    return (
+      <div className="flex min-h-[80vh] items-center justify-center">
+        <span className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (!user) return <LoginForm onLogin={setUser} />;
 
   return (
-    <div className="flex min-h-[calc(100vh-64px)]">
+    <div className="flex min-h-screen">
       <Sidebar tab={tab} setTab={setTab} onLogout={handleLogout} open={sidebarOpen} setOpen={setSidebarOpen} />
-
-      <div className="flex-1 min-w-0">
-        {/* Top bar */}
-        <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-background/80 backdrop-blur-md px-4 py-3 md:px-6">
-          <button onClick={() => setSidebarOpen(true)} className="rounded-lg p-2 text-foreground md:hidden active:scale-95 transition-transform">
-            <Menu className="h-5 w-5" />
-          </button>
-          <h1 className="font-heading text-lg font-semibold text-foreground capitalize">{tab}</h1>
-        </div>
-
-        <div className="p-4 md:p-6 lg:p-8">
-          {tab === "dashboard" && <DashboardView products={products} programs={programs} />}
-          {tab === "products" && <ProductsView products={products} setProducts={setProducts} />}
-          {tab === "programs" && <ProgramsView programs={programs} setPrograms={setPrograms} />}
-        </div>
+      <div className="flex-1 p-4 sm:p-6 lg:p-8">
+        <button onClick={() => setSidebarOpen(true)} className="mb-4 rounded-lg p-2 text-muted-foreground hover:bg-secondary md:hidden"><Menu className="h-5 w-5" /></button>
+        {tab === "dashboard" && <DashboardView products={products} programs={programs} />}
+        {tab === "products" && <ProductsView products={products} reload={fetchData} />}
+        {tab === "programs" && <ProgramsView programs={programs} reload={fetchData} />}
+        {tab === "settings" && <ChangePasswordForm onClose={() => setTab("dashboard")} />}
       </div>
     </div>
   );
