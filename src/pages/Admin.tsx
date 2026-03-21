@@ -343,7 +343,7 @@ const DashboardView = ({ products, programs }: { products: Product[]; programs: 
       {[
         { label: "Total Products", count: products.length, icon: Package, color: "bg-primary/10 text-primary" },
         { label: "Total Programs", count: programs.length, icon: GraduationCap, color: "bg-accent/20 text-accent-foreground" },
-        { label: "Total Reviews", count: programs.reduce((s, p) => s + (p.reviews?.length || 0), 0), icon: Star, color: "bg-amber-100 text-amber-600" },
+        { label: "Total Reviews", count: products.reduce((s, p) => s + (p.reviews?.length || 0), 0) + programs.reduce((s, p) => s + (p.reviews?.length || 0), 0), icon: Star, color: "bg-amber-100 text-amber-600" },
       ].map(c => (
         <div key={c.label} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${c.color}`}>
