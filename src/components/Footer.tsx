@@ -23,6 +23,7 @@ export const Footer = () => (
               { to: "/products", label: "Products" },
               { to: "/programs", label: "Programs" },
               { to: "/contact", label: "Contact" },
+              { to: "/admin", label: "Admin Panel" },
             ].map((l) => (
               <li key={l.to}>
                 <Link to={l.to} className="text-sm opacity-75 transition-opacity hover:opacity-100">
@@ -37,11 +38,15 @@ export const Footer = () => (
         <div>
           <h4 className="font-heading text-sm font-semibold uppercase tracking-wider opacity-60">Contact</h4>
           <ul className="mt-4 space-y-3">
-            <li className="flex items-center gap-2 text-sm opacity-75">
-              <Mail className="h-4 w-4 shrink-0" /> mleelakoteswari@gmail.com
+            <li>
+              <a href="mailto:mleelakoteswari@gmail.com" className="flex items-center gap-2 text-sm opacity-75 transition-opacity hover:opacity-100">
+                <Mail className="h-4 w-4 shrink-0" /> mleelakoteswari@gmail.com
+              </a>
             </li>
-            <li className="flex items-center gap-2 text-sm opacity-75">
-              <Phone className="h-4 w-4 shrink-0" /> 8309365468
+            <li>
+              <a href="tel:+918309365468" className="flex items-center gap-2 text-sm opacity-75 transition-opacity hover:opacity-100">
+                <Phone className="h-4 w-4 shrink-0" /> 8309365468
+              </a>
             </li>
             <li className="text-sm opacity-75">Online / Offline Sessions</li>
           </ul>
@@ -52,7 +57,7 @@ export const Footer = () => (
           <h4 className="font-heading text-sm font-semibold uppercase tracking-wider opacity-60">Follow Us</h4>
           <div className="mt-4 flex gap-3">
             {[
-              { href: "https://youtube.com/@leelalifeskillsacademy9l?si=mUxDJy__plTE4ou8", icon: Youtube, label: "YouTube" },
+              { href: "https://youtube.com/@leelalifeskillsacademy9l", icon: Youtube, label: "YouTube" },
               { href: "https://www.instagram.com/leela_koteswari", icon: Instagram, label: "Instagram" },
               { href: "https://www.facebook.com/share/1Au5DY4s3z/", icon: Facebook, label: "Facebook" },
             ].map((s) => (
