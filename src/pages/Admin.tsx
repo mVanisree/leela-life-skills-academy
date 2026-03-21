@@ -258,10 +258,15 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
   const [strikedPrice, setStrikedPrice] = useState(item?.striked_price?.toString() || "");
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
+  const [reviewsText, setReviewsText] = useState(item?.reviews?.map(r => `${r.name}: ${r.text}`).join("\n") || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description });
+    const reviews = reviewsText.split("\n").filter(Boolean).map(line => {
+      const [rName, ...rest] = line.split(":");
+      return { name: rName.trim(), text: rest.join(":").trim(), rating: 5 };
+    });
+    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description, reviews });
   };
 
   return (
@@ -274,6 +279,7 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
       </div>
       <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
+      <textarea value={reviewsText} onChange={e => setReviewsText(e.target.value)} placeholder="Reviews (one per line — Name: Review text)" rows={3} className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="flex items-center gap-2 rounded-xl bg-hero-gradient px-5 py-2.5 text-sm font-semibold text-primary-foreground active:scale-[0.97] transition-transform">
           <Save className="h-4 w-4" /> {item ? "Update" : "Add"}
