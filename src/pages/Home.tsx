@@ -121,6 +121,7 @@ const HomePage = () => {
                 <div className="relative h-72 w-72 overflow-hidden rounded-full border-4 border-white/30 shadow-2xl sm:h-80 sm:w-80 lg:h-96 lg:w-96">
                   <img src={profileImg} alt="M. Leela Koteswari" className="h-full w-full object-cover object-top" />
                 </div>
+              </div>
             </ScrollReveal>
           </div>
         </div>
