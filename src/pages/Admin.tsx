@@ -196,9 +196,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
         <button type="button" onClick={() => setShowForgot(true)} className="w-full text-sm text-primary hover:underline">
           Forgot Password?
         </button>
-        <button type="button" onClick={() => setShowSignup(true)} className="w-full text-sm text-amber-600 hover:underline font-medium">
-          ⚠️ Create Admin Account (Temporary)
-        </button>
       </form>
     </div>
   );
