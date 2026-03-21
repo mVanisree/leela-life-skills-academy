@@ -49,7 +49,12 @@ const ProductsPage = () => {
                     <h3 className="font-heading text-lg font-semibold text-foreground">{p.name}</h3>
                     <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
                     <div className="mt-4 flex items-center justify-between">
-                      <span className="text-2xl font-bold text-primary">₹{p.price}</span>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-bold text-primary">₹{p.price}</span>
+                        {(p as any).striked_price > 0 && (p as any).striked_price > p.price && (
+                          <span className="text-base text-muted-foreground line-through">₹{(p as any).striked_price}</span>
+                        )}
+                      </div>
                       <a
                         href={whatsappLink(`Hii Leela mam, I want to buy ${p.name}`)}
                         target="_blank"
