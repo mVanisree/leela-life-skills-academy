@@ -335,6 +335,7 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
 const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave: (p: Omit<Program, "id"> & { id?: string }) => void; onCancel: () => void }) => {
   const [title, setTitle] = useState(item?.title || "");
   const [price, setPrice] = useState(item?.price?.toString() || "");
+  const [strikedPrice, setStrikedPrice] = useState(item?.striked_price?.toString() || "");
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
   const [duration, setDuration] = useState(item?.duration || "");
@@ -346,15 +347,16 @@ const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave:
       const [rName, ...rest] = line.split(":");
       return { name: rName.trim(), text: rest.join(":").trim(), rating: 5 };
     });
-    onSave({ ...(item?.id ? { id: item.id } : {}), title, price: Number(price), image_url: imageUrl, description, duration, reviews });
+    onSave({ ...(item?.id ? { id: item.id } : {}), title, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description, duration, reviews });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
       <h3 className="font-heading text-lg font-semibold text-foreground">{item ? "Edit Program" : "Add Program"}</h3>
       <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Title" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Actual Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+        <input value={strikedPrice} onChange={e => setStrikedPrice(e.target.value)} placeholder="Original / MRP (₹)" type="number" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
         <input value={duration} onChange={e => setDuration(e.target.value)} placeholder="Duration (e.g. 1 Month)" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
       </div>
       <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
