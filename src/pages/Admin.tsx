@@ -170,23 +170,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
         <button type="button" onClick={() => setShowForgot(true)} className="w-full text-sm text-primary hover:underline">
           Forgot Password?
         </button>
-        <div className="border-t border-border pt-4">
-          <button type="button" onClick={() => setShowSignup(!showSignup)} className="w-full text-sm text-primary hover:underline">
-            {showSignup ? "Cancel" : "Create Admin Account (Temporary)"}
-          </button>
-          {showSignup && (
-            <div className="mt-3 space-y-3">
-              <input type="email" placeholder="Email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} required
-                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
-              <input type="password" placeholder="Password (min 6 chars)" value={signupPassword} onChange={e => setSignupPassword(e.target.value)} required
-                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
-              <button type="button" onClick={handleSignup} disabled={signingUp}
-                className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground transition-all active:scale-[0.97] disabled:opacity-60">
-                {signingUp ? "Creating…" : "Sign Up"}
-              </button>
-            </div>
-          )}
-        </div>
       </form>
     </div>
   );
