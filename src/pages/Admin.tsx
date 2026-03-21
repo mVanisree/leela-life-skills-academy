@@ -15,6 +15,7 @@ interface Product {
   id: string;
   name: string;
   price: number;
+  striked_price: number;
   image_url: string;
   description: string;
 }
@@ -23,6 +24,7 @@ interface Program {
   id: string;
   title: string;
   price: number;
+  striked_price: number;
   image_url: string;
   description: string;
   duration: string;
@@ -298,19 +300,23 @@ const Sidebar = ({ tab, setTab, onLogout, open, setOpen }: {
 const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave: (p: Omit<Product, "id"> & { id?: string }) => void; onCancel: () => void }) => {
   const [name, setName] = useState(item?.name || "");
   const [price, setPrice] = useState(item?.price?.toString() || "");
+  const [strikedPrice, setStrikedPrice] = useState(item?.striked_price?.toString() || "");
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), image_url: imageUrl, description });
+    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
       <h3 className="font-heading text-lg font-semibold text-foreground">{item ? "Edit Product" : "Add Product"}</h3>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Product Name" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
-      <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Actual Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+        <input value={strikedPrice} onChange={e => setStrikedPrice(e.target.value)} placeholder="Original Price / MRP (₹)" type="number" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      </div>
       <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
       <div className="flex flex-wrap gap-2">
@@ -329,6 +335,7 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
 const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave: (p: Omit<Program, "id"> & { id?: string }) => void; onCancel: () => void }) => {
   const [title, setTitle] = useState(item?.title || "");
   const [price, setPrice] = useState(item?.price?.toString() || "");
+  const [strikedPrice, setStrikedPrice] = useState(item?.striked_price?.toString() || "");
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
   const [duration, setDuration] = useState(item?.duration || "");
@@ -340,15 +347,16 @@ const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave:
       const [rName, ...rest] = line.split(":");
       return { name: rName.trim(), text: rest.join(":").trim(), rating: 5 };
     });
-    onSave({ ...(item?.id ? { id: item.id } : {}), title, price: Number(price), image_url: imageUrl, description, duration, reviews });
+    onSave({ ...(item?.id ? { id: item.id } : {}), title, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description, duration, reviews });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
       <h3 className="font-heading text-lg font-semibold text-foreground">{item ? "Edit Program" : "Add Program"}</h3>
       <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Title" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Actual Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+        <input value={strikedPrice} onChange={e => setStrikedPrice(e.target.value)} placeholder="Original / MRP (₹)" type="number" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
         <input value={duration} onChange={e => setDuration(e.target.value)} placeholder="Duration (e.g. 1 Month)" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
       </div>
       <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
@@ -404,11 +412,11 @@ const ProductsView = ({ products, reload }: { products: Product[]; reload: () =>
 
   const handleSave = async (p: Omit<Product, "id"> & { id?: string }) => {
     if (p.id) {
-      const { error } = await supabase.from("products").update({ name: p.name, price: p.price, image_url: p.image_url, description: p.description }).eq("id", p.id);
+      const { error } = await supabase.from("products").update({ name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description }).eq("id", p.id);
       if (error) { toast.error("Failed to update"); return; }
       toast.success("Product updated");
     } else {
-      const { error } = await supabase.from("products").insert({ name: p.name, price: p.price, image_url: p.image_url, description: p.description });
+      const { error } = await supabase.from("products").insert({ name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description });
       if (error) { toast.error("Failed to add"); return; }
       toast.success("Product added");
     }
@@ -451,7 +459,12 @@ const ProductsView = ({ products, reload }: { products: Product[]; reload: () =>
               <h3 className="font-semibold text-foreground line-clamp-1">{p.name}</h3>
               <p className="mt-1 flex-1 text-xs text-muted-foreground line-clamp-2">{p.description}</p>
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-lg font-bold text-primary">₹{p.price}</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-lg font-bold text-primary">₹{p.price}</span>
+                  {p.striked_price > 0 && p.striked_price > p.price && (
+                    <span className="text-sm text-muted-foreground line-through">₹{p.striked_price}</span>
+                  )}
+                </div>
                 <div className="flex gap-1">
                   <button onClick={() => { setEditing(p); setShowForm(true); }} className="rounded-lg p-2 text-muted-foreground hover:bg-secondary transition-colors"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setDeleteId(p.id)} className="rounded-lg p-2 text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="h-4 w-4" /></button>
@@ -477,7 +490,7 @@ const ProgramsView = ({ programs, reload }: { programs: Program[]; reload: () =>
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const handleSave = async (p: Omit<Program, "id"> & { id?: string }) => {
-    const payload = { title: p.title, price: p.price, image_url: p.image_url, description: p.description, duration: p.duration, reviews: p.reviews as any };
+    const payload = { title: p.title, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description, duration: p.duration, reviews: p.reviews as any };
     if (p.id) {
       const { error } = await supabase.from("programs").update(payload).eq("id", p.id);
       if (error) { toast.error("Failed to update"); return; }
@@ -518,7 +531,12 @@ const ProgramsView = ({ programs, reload }: { programs: Program[]; reload: () =>
                 <h3 className="font-heading text-lg font-semibold text-foreground">{p.title}</h3>
                 {p.duration && <span className="mt-1 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{p.duration}</span>}
               </div>
-              <span className="text-xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
+                {p.striked_price > 0 && p.striked_price > p.price && (
+                  <span className="text-sm text-muted-foreground line-through whitespace-nowrap">₹{p.striked_price}</span>
+                )}
+              </div>
             </div>
             <p className="mt-3 flex-1 text-sm text-muted-foreground line-clamp-3">{p.description}</p>
             {p.reviews?.length > 0 && (

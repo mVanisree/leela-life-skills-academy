@@ -8,6 +8,7 @@ interface Program {
   id: string;
   title: string;
   price: number;
+  striked_price: number;
   image_url: string;
   description: string;
   duration: string;
@@ -50,7 +51,12 @@ const ProgramsPage = () => {
                         </span>
                       )}
                     </div>
-                    <span className="text-2xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
+                      {p.striked_price > 0 && p.striked_price > p.price && (
+                        <span className="text-base text-muted-foreground line-through whitespace-nowrap">₹{p.striked_price}</span>
+                      )}
+                    </div>
                   </div>
                   <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
 
