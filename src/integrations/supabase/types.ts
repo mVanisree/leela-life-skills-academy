@@ -22,6 +22,7 @@ export type Database = {
           image_url: string | null
           name: string
           price: number
+          reviews: Json | null
           striked_price: number | null
         }
         Insert: {
@@ -31,6 +32,7 @@ export type Database = {
           image_url?: string | null
           name: string
           price?: number
+          reviews?: Json | null
           striked_price?: number | null
         }
         Update: {
@@ -40,6 +42,7 @@ export type Database = {
           image_url?: string | null
           name?: string
           price?: number
+          reviews?: Json | null
           striked_price?: number | null
         }
         Relationships: []

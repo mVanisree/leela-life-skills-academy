@@ -18,6 +18,7 @@ interface Product {
   striked_price: number;
   image_url: string;
   description: string;
+  reviews: { name: string; text: string; rating: number }[];
 }
 
 interface Program {
@@ -257,10 +258,15 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
   const [strikedPrice, setStrikedPrice] = useState(item?.striked_price?.toString() || "");
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
+  const [reviewsText, setReviewsText] = useState(item?.reviews?.map(r => `${r.name}: ${r.text}`).join("\n") || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description });
+    const reviews = reviewsText.split("\n").filter(Boolean).map(line => {
+      const [rName, ...rest] = line.split(":");
+      return { name: rName.trim(), text: rest.join(":").trim(), rating: 5 };
+    });
+    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description, reviews });
   };
 
   return (
@@ -273,6 +279,7 @@ const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave:
       </div>
       <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
+      <textarea value={reviewsText} onChange={e => setReviewsText(e.target.value)} placeholder="Reviews (one per line — Name: Review text)" rows={3} className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="flex items-center gap-2 rounded-xl bg-hero-gradient px-5 py-2.5 text-sm font-semibold text-primary-foreground active:scale-[0.97] transition-transform">
           <Save className="h-4 w-4" /> {item ? "Update" : "Add"}
@@ -336,7 +343,7 @@ const DashboardView = ({ products, programs }: { products: Product[]; programs: 
       {[
         { label: "Total Products", count: products.length, icon: Package, color: "bg-primary/10 text-primary" },
         { label: "Total Programs", count: programs.length, icon: GraduationCap, color: "bg-accent/20 text-accent-foreground" },
-        { label: "Total Reviews", count: programs.reduce((s, p) => s + (p.reviews?.length || 0), 0), icon: Star, color: "bg-amber-100 text-amber-600" },
+        { label: "Total Reviews", count: products.reduce((s, p) => s + (p.reviews?.length || 0), 0) + programs.reduce((s, p) => s + (p.reviews?.length || 0), 0), icon: Star, color: "bg-amber-100 text-amber-600" },
       ].map(c => (
         <div key={c.label} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${c.color}`}>
@@ -365,12 +372,13 @@ const ProductsView = ({ products, reload }: { products: Product[]; reload: () =>
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const handleSave = async (p: Omit<Product, "id"> & { id?: string }) => {
+    const payload = { name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description, reviews: p.reviews as any };
     if (p.id) {
-      const { error } = await supabase.from("products").update({ name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description }).eq("id", p.id);
+      const { error } = await supabase.from("products").update(payload).eq("id", p.id);
       if (error) { toast.error("Failed to update"); return; }
       toast.success("Product updated");
     } else {
-      const { error } = await supabase.from("products").insert({ name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description });
+      const { error } = await supabase.from("products").insert(payload);
       if (error) { toast.error("Failed to add"); return; }
       toast.success("Product added");
     }
@@ -412,6 +420,18 @@ const ProductsView = ({ products, reload }: { products: Product[]; reload: () =>
             <div className="flex flex-1 flex-col p-4">
               <h3 className="font-semibold text-foreground line-clamp-1">{p.name}</h3>
               <p className="mt-1 flex-1 text-xs text-muted-foreground line-clamp-2">{p.description}</p>
+              {p.reviews?.length > 0 && (
+                <div className="mt-2 space-y-1 border-t border-border pt-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reviews ({p.reviews.length})</p>
+                  {p.reviews.slice(0, 2).map((r, i) => (
+                    <div key={i} className="rounded-lg bg-secondary/50 p-1.5">
+                      <div className="flex gap-0.5">{Array.from({ length: r.rating }).map((_, j) => <Star key={j} className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />)}</div>
+                      <p className="text-[11px] text-muted-foreground italic">"{r.text}"</p>
+                      <p className="text-[11px] font-semibold text-foreground">{r.name}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="mt-3 flex items-center justify-between">
                 <div className="flex items-baseline gap-2">
                   <span className="text-lg font-bold text-primary">₹{p.price}</span>
@@ -535,7 +555,7 @@ const AdminPage = () => {
       supabase.from("products").select("*").order("created_at"),
       supabase.from("programs").select("*").order("created_at"),
     ]);
-    setProducts((prods || []) as Product[]);
+    setProducts((prods || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Product[]);
     setPrograms((progs || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Program[]);
   }, []);
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, Star } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { whatsappLink } from "@/components/WhatsAppFloat";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +11,7 @@ interface Product {
   striked_price: number;
   image_url: string;
   description: string;
+  reviews: { name: string; text: string; rating: number }[];
 }
 
 const ProductsPage = () => {
@@ -18,7 +19,7 @@ const ProductsPage = () => {
 
   useEffect(() => {
     supabase.from("products").select("*").order("created_at").then(({ data }) => {
-      setProducts((data || []) as Product[]);
+      setProducts((data || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Product[]);
     });
   }, []);
 
@@ -48,6 +49,24 @@ const ProductsPage = () => {
                   <div className="p-6">
                     <h3 className="font-heading text-lg font-semibold text-foreground">{p.name}</h3>
                     <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
+
+                    {p.reviews && p.reviews.length > 0 && (
+                      <div className="mt-4 space-y-2 border-t border-border pt-4">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reviews</p>
+                        {p.reviews.map((r, idx) => (
+                          <div key={idx} className="rounded-xl bg-secondary/50 p-3">
+                            <div className="flex gap-0.5">
+                              {Array.from({ length: r.rating }).map((_, j) => (
+                                <Star key={j} className="h-3 w-3 fill-amber-400 text-amber-400" />
+                              ))}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground italic">"{r.text}"</p>
+                            <p className="mt-1 text-xs font-semibold text-foreground">{r.name}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="mt-4 flex items-center justify-between">
                       <div className="flex items-baseline gap-2">
                         <span className="text-2xl font-bold text-primary">₹{p.price}</span>
