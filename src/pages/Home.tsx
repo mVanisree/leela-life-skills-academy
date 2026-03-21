@@ -22,7 +22,7 @@ const whyChoose = [
   { icon: Brain, title: "Science-Backed Methods", desc: "EFT, Ho'oponopono, Law of Attraction & subconscious mind techniques." },
   { icon: Target, title: "Goal-Oriented Approach", desc: "Clear roadmaps for money, health, relationships & career transformation." },
   { icon: Lightbulb, title: "Personalized Sessions", desc: "One-to-one counseling tailored to your unique life situations." },
-  { icon: Award, title: "10+ Years Experience", desc: "A decade of transforming lives across all age groups." },
+  { icon: Award, title: "Proven Track Record", desc: "A decade of transforming lives across all age groups." },
   { icon: Clock, title: "Flexible Scheduling", desc: "Online & offline sessions that fit your busy lifestyle." },
 ];
 
@@ -120,9 +120,6 @@ const HomePage = () => {
                 <div className="absolute inset-0 rounded-full bg-white/20 blur-2xl scale-110" />
                 <div className="relative h-72 w-72 overflow-hidden rounded-full border-4 border-white/30 shadow-2xl sm:h-80 sm:w-80 lg:h-96 lg:w-96">
                   <img src={profileImg} alt="M. Leela Koteswari" className="h-full w-full object-cover object-top" />
-                </div>
-                <div className="absolute -bottom-3 -right-3 rounded-full bg-white px-5 py-2.5 shadow-lg">
-                  <span className="text-xs font-bold text-[hsl(174,50%,30%)]">10+ Years Experience</span>
                 </div>
               </div>
             </ScrollReveal>
