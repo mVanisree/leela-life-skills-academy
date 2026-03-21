@@ -9,6 +9,7 @@ const links = [
   { to: "/products", label: "Products" },
   { to: "/programs", label: "Programs" },
   { to: "/contact", label: "Contact" },
+  { to: "/admin", label: "Admin" },
 ];
 
 export const Navbar = () => {
