@@ -121,10 +121,6 @@ const HomePage = () => {
                 <div className="relative h-72 w-72 overflow-hidden rounded-full border-4 border-white/30 shadow-2xl sm:h-80 sm:w-80 lg:h-96 lg:w-96">
                   <img src={profileImg} alt="M. Leela Koteswari" className="h-full w-full object-cover object-top" />
                 </div>
-                <div className="absolute -bottom-3 -right-3 rounded-full bg-white px-5 py-2.5 shadow-lg">
-                  <span className="text-xs font-bold text-[hsl(174,50%,30%)]">10+ Years Experience</span>
-                </div>
-              </div>
             </ScrollReveal>
           </div>
         </div>
