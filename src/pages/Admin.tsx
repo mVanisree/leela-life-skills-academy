@@ -102,19 +102,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
     setLoading(false);
   };
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (signupPassword.length < 6) { toast.error("Password must be at least 6 characters"); return; }
-    setSigningUp(true);
-    const { data, error } = await supabase.auth.signUp({ email: signupEmail, password: signupPassword });
-    if (error) {
-      toast.error(error.message);
-    } else if (data.user) {
-      toast.success("Account created! You are now logged in.");
-      onLogin(data.user);
-    }
-    setSigningUp(false);
-  };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
