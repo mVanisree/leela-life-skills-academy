@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import {
   LayoutDashboard, Package, GraduationCap, LogOut, Plus, Pencil, Trash2,
-  Menu, X, Save, XCircle, Star, Upload, Lock, Image as ImageIcon,
+  Menu, X, Save, XCircle, Star, Upload, Lock, Image as ImageIcon, MessageSquare,
 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -30,6 +30,14 @@ interface Program {
   description: string;
   duration: string;
   reviews: { name: string; text: string; rating: number }[];
+}
+
+interface Testimonial {
+  id: string;
+  name: string;
+  text: string;
+  rating: number;
+  created_at: string;
 }
 
 /* ─── IMAGE UPLOAD HELPER ─── */
@@ -103,7 +111,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
     setLoading(false);
   };
 
-
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotEmail) return;
@@ -119,7 +126,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
     }
     setSending(false);
   };
-
 
   if (showForgot) {
     return (
@@ -214,12 +220,13 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
 };
 
 /* ─── SIDEBAR ─── */
-type Tab = "dashboard" | "products" | "programs" | "settings";
+type Tab = "dashboard" | "products" | "programs" | "testimonials" | "settings";
 
 const sidebarItems: { key: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { key: "products", label: "Products", icon: Package },
   { key: "programs", label: "Programs", icon: GraduationCap },
+  { key: "testimonials", label: "Testimonials", icon: MessageSquare },
   { key: "settings", label: "Settings", icon: Lock },
 ];
 
@@ -335,14 +342,54 @@ const ProgramForm = ({ item, onSave, onCancel }: { item: Program | null; onSave:
   );
 };
 
+/* ─── TESTIMONIAL FORM ─── */
+const TestimonialForm = ({ item, onSave, onCancel }: { item: Testimonial | null; onSave: (t: Omit<Testimonial, "id" | "created_at"> & { id?: string }) => void; onCancel: () => void }) => {
+  const [name, setName] = useState(item?.name || "");
+  const [text, setText] = useState(item?.text || "");
+  const [rating, setRating] = useState(item?.rating?.toString() || "5");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave({ ...(item?.id ? { id: item.id } : {}), name, text, rating: Number(rating) || 5 });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <h3 className="font-heading text-lg font-semibold text-foreground">{item ? "Edit Testimonial" : "Add Testimonial"}</h3>
+      <input value={name} onChange={e => setName(e.target.value)} placeholder="Client Name" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Testimonial text" rows={3} required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
+      <div>
+        <label className="text-sm font-medium text-foreground">Rating</label>
+        <div className="mt-2 flex gap-1">
+          {[1, 2, 3, 4, 5].map(r => (
+            <button key={r} type="button" onClick={() => setRating(r.toString())}
+              className="transition-transform active:scale-90">
+              <Star className={`h-6 w-6 ${r <= Number(rating) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="flex items-center gap-2 rounded-xl bg-hero-gradient px-5 py-2.5 text-sm font-semibold text-primary-foreground active:scale-[0.97] transition-transform">
+          <Save className="h-4 w-4" /> {item ? "Update" : "Add"}
+        </button>
+        <button type="button" onClick={onCancel} className="flex items-center gap-2 rounded-xl border border-border px-5 py-2.5 text-sm text-muted-foreground hover:bg-secondary transition-colors">
+          <XCircle className="h-4 w-4" /> Cancel
+        </button>
+      </div>
+    </form>
+  );
+};
+
 /* ─── DASHBOARD VIEW ─── */
-const DashboardView = ({ products, programs }: { products: Product[]; programs: Program[] }) => (
+const DashboardView = ({ products, programs, testimonials }: { products: Product[]; programs: Program[]; testimonials: Testimonial[] }) => (
   <div className="space-y-6">
     <h2 className="font-heading text-2xl font-bold text-foreground">Dashboard</h2>
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {[
         { label: "Total Products", count: products.length, icon: Package, color: "bg-primary/10 text-primary" },
         { label: "Total Programs", count: programs.length, icon: GraduationCap, color: "bg-accent/20 text-accent-foreground" },
+        { label: "Testimonials", count: testimonials.length, icon: MessageSquare, color: "bg-emerald-100 text-emerald-600" },
         { label: "Total Reviews", count: products.reduce((s, p) => s + (p.reviews?.length || 0), 0) + programs.reduce((s, p) => s + (p.reviews?.length || 0), 0), icon: Star, color: "bg-amber-100 text-amber-600" },
       ].map(c => (
         <div key={c.label} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -359,7 +406,7 @@ const DashboardView = ({ products, programs }: { products: Product[]; programs: 
     <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
       <h3 className="font-heading text-lg font-semibold text-foreground mb-3">Quick Overview</h3>
       <p className="text-sm text-muted-foreground leading-relaxed">
-        Welcome to the admin panel. Use the sidebar to manage your products and programs. All data is stored securely in the cloud.
+        Welcome to the admin panel. Use the sidebar to manage your products, programs, and testimonials. All data is stored securely in the cloud.
       </p>
     </div>
   </div>
@@ -541,6 +588,75 @@ const ProgramsView = ({ programs, reload }: { programs: Program[]; reload: () =>
   );
 };
 
+/* ─── TESTIMONIALS VIEW ─── */
+const TestimonialsView = ({ testimonials, reload }: { testimonials: Testimonial[]; reload: () => void }) => {
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Testimonial | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const handleSave = async (t: Omit<Testimonial, "id" | "created_at"> & { id?: string }) => {
+    const payload = { name: t.name, text: t.text, rating: t.rating };
+    if (t.id) {
+      const { error } = await supabase.from("testimonials").update(payload).eq("id", t.id);
+      if (error) { toast.error("Failed to update"); return; }
+      toast.success("Testimonial updated");
+    } else {
+      const { error } = await supabase.from("testimonials").insert(payload);
+      if (error) { toast.error("Failed to add"); return; }
+      toast.success("Testimonial added");
+    }
+    setShowForm(false); setEditing(null); reload();
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+    await supabase.from("testimonials").delete().eq("id", deleteId);
+    setDeleteId(null); reload();
+    toast.success("Testimonial deleted");
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-heading text-2xl font-bold text-foreground">Testimonials</h2>
+        {!showForm && (
+          <button onClick={() => { setEditing(null); setShowForm(true); }}
+            className="flex items-center gap-2 rounded-xl bg-hero-gradient px-5 py-2.5 text-sm font-semibold text-primary-foreground active:scale-[0.97] transition-transform">
+            <Plus className="h-4 w-4" /> Add Testimonial
+          </button>
+        )}
+      </div>
+      {showForm && <TestimonialForm item={editing} onSave={handleSave} onCancel={() => { setShowForm(false); setEditing(null); }} />}
+      {testimonials.length === 0 && !showForm && <p className="py-12 text-center text-muted-foreground">No testimonials yet.</p>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {testimonials.map(t => (
+          <div key={t.id} className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex gap-0.5">
+              {Array.from({ length: t.rating }).map((_, j) => (
+                <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
+              ))}
+              {Array.from({ length: 5 - t.rating }).map((_, j) => (
+                <Star key={j} className="h-4 w-4 text-muted-foreground/20" />
+              ))}
+            </div>
+            <p className="mt-3 flex-1 text-sm text-muted-foreground italic leading-relaxed">"{t.text}"</p>
+            <p className="mt-3 text-sm font-semibold text-foreground">{t.name}</p>
+            <div className="mt-4 flex gap-2 border-t border-border pt-3">
+              <button onClick={() => { setEditing(t); setShowForm(true); }} className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary transition-colors"><Pencil className="h-4 w-4" /> Edit</button>
+              <button onClick={() => setDeleteId(t.id)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="h-4 w-4" /> Delete</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete this testimonial?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};
+
 /* ─── MAIN ADMIN PAGE ─── */
 const AdminPage = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -549,14 +665,17 @@ const AdminPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
 
   const fetchData = useCallback(async () => {
-    const [{ data: prods }, { data: progs }] = await Promise.all([
+    const [{ data: prods }, { data: progs }, { data: tests }] = await Promise.all([
       supabase.from("products").select("*").order("created_at"),
       supabase.from("programs").select("*").order("created_at"),
+      supabase.from("testimonials").select("*").order("created_at", { ascending: false }),
     ]);
     setProducts((prods || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Product[]);
     setPrograms((progs || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Program[]);
+    setTestimonials((tests || []) as Testimonial[]);
   }, []);
 
   useEffect(() => {
@@ -596,9 +715,10 @@ const AdminPage = () => {
       <Sidebar tab={tab} setTab={setTab} onLogout={handleLogout} open={sidebarOpen} setOpen={setSidebarOpen} />
       <div className="flex-1 p-4 sm:p-6 lg:p-8">
         <button onClick={() => setSidebarOpen(true)} className="mb-4 rounded-lg p-2 text-muted-foreground hover:bg-secondary md:hidden"><Menu className="h-5 w-5" /></button>
-        {tab === "dashboard" && <DashboardView products={products} programs={programs} />}
+        {tab === "dashboard" && <DashboardView products={products} programs={programs} testimonials={testimonials} />}
         {tab === "products" && <ProductsView products={products} reload={fetchData} />}
         {tab === "programs" && <ProgramsView programs={programs} reload={fetchData} />}
+        {tab === "testimonials" && <TestimonialsView testimonials={testimonials} reload={fetchData} />}
         {tab === "settings" && <ChangePasswordForm onClose={() => setTab("dashboard")} />}
       </div>
     </div>
