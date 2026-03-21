@@ -22,6 +22,7 @@ export type Database = {
           image_url: string | null
           name: string
           price: number
+          striked_price: number | null
         }
         Insert: {
           created_at?: string
@@ -30,6 +31,7 @@ export type Database = {
           image_url?: string | null
           name: string
           price?: number
+          striked_price?: number | null
         }
         Update: {
           created_at?: string
@@ -38,6 +40,7 @@ export type Database = {
           image_url?: string | null
           name?: string
           price?: number
+          striked_price?: number | null
         }
         Relationships: []
       }
@@ -50,6 +53,7 @@ export type Database = {
           image_url: string | null
           price: number
           reviews: Json | null
+          striked_price: number | null
           title: string
         }
         Insert: {
@@ -60,6 +64,7 @@ export type Database = {
           image_url?: string | null
           price?: number
           reviews?: Json | null
+          striked_price?: number | null
           title: string
         }
         Update: {
@@ -70,6 +75,7 @@ export type Database = {
           image_url?: string | null
           price?: number
           reviews?: Json | null
+          striked_price?: number | null
           title?: string
         }
         Relationships: []
