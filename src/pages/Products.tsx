@@ -51,8 +51,8 @@ const ProductsPage = () => {
                     <div className="mt-4 flex items-center justify-between">
                       <div className="flex items-baseline gap-2">
                         <span className="text-2xl font-bold text-primary">₹{p.price}</span>
-                        {(p as any).striked_price > 0 && (p as any).striked_price > p.price && (
-                          <span className="text-base text-muted-foreground line-through">₹{(p as any).striked_price}</span>
+                        {p.striked_price > 0 && p.striked_price > p.price && (
+                          <span className="text-base text-muted-foreground line-through">₹{p.striked_price}</span>
                         )}
                       </div>
                       <a
