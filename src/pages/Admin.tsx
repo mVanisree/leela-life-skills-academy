@@ -15,6 +15,7 @@ interface Product {
   id: string;
   name: string;
   price: number;
+  striked_price: number;
   image_url: string;
   description: string;
 }
