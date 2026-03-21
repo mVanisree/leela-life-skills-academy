@@ -542,7 +542,7 @@ const AdminPage = () => {
       supabase.from("products").select("*").order("created_at"),
       supabase.from("programs").select("*").order("created_at"),
     ]);
-    setProducts((prods || []) as Product[]);
+    setProducts((prods || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Product[]);
     setPrograms((progs || []).map((p: any) => ({ ...p, reviews: Array.isArray(p.reviews) ? p.reviews : [] })) as Program[]);
   }, []);
 
