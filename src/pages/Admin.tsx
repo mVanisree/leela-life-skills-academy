@@ -372,12 +372,13 @@ const ProductsView = ({ products, reload }: { products: Product[]; reload: () =>
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const handleSave = async (p: Omit<Product, "id"> & { id?: string }) => {
+    const payload = { name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description, reviews: p.reviews as any };
     if (p.id) {
-      const { error } = await supabase.from("products").update({ name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description }).eq("id", p.id);
+      const { error } = await supabase.from("products").update(payload).eq("id", p.id);
       if (error) { toast.error("Failed to update"); return; }
       toast.success("Product updated");
     } else {
-      const { error } = await supabase.from("products").insert({ name: p.name, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description });
+      const { error } = await supabase.from("products").insert(payload);
       if (error) { toast.error("Failed to add"); return; }
       toast.success("Product added");
     }
