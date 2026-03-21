@@ -6,7 +6,6 @@ import {
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { WaveDivider } from "@/components/WaveDivider";
-import { whatsappLink } from "@/components/WhatsAppFloat";
 import { supabase } from "@/integrations/supabase/client";
 import profileImg from "@/assets/leela-profile.jpeg";
 
@@ -26,14 +25,6 @@ const whyChoose = [
   { icon: Clock, title: "Flexible Scheduling", desc: "Online & offline sessions that fit your busy lifestyle." },
 ];
 
-const testimonials = [
-  { name: "Priya S.", text: "Leela mam helped me overcome years of emotional pain. Her approach is so gentle yet powerful. I feel like a new person.", rating: 5 },
-  { name: "Ramya K.", text: "The parenting program changed how I connect with my children. My family is happier and more peaceful now.", rating: 5 },
-  { name: "Sunitha M.", text: "I was stuck in guilt and self-doubt for years. After just a few sessions, I started believing in myself again.", rating: 5 },
-  { name: "Kavitha P.", text: "Leela mam's techniques are simple yet so effective. My stress levels have dropped dramatically.", rating: 5 },
-  { name: "Anusha K.", text: "I finally found peace after years of carrying emotional baggage. This program truly changed my life.", rating: 5 },
-];
-
 interface Program {
   id: string;
   title: string;
@@ -43,9 +34,18 @@ interface Program {
   image_url: string;
 }
 
+interface Testimonial {
+  id: string;
+  name: string;
+  text: string;
+  rating: number;
+}
+
 const HomePage = () => {
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loadingPrograms, setLoadingPrograms] = useState(true);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [loadingTestimonials, setLoadingTestimonials] = useState(true);
 
   useEffect(() => {
     supabase
@@ -56,6 +56,15 @@ const HomePage = () => {
       .then(({ data }) => {
         setPrograms((data || []) as Program[]);
         setLoadingPrograms(false);
+      });
+
+    supabase
+      .from("testimonials")
+      .select("id, name, text, rating")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        setTestimonials((data || []) as Testimonial[]);
+        setLoadingTestimonials(false);
       });
   }, []);
 
@@ -261,7 +270,7 @@ const HomePage = () => {
         <WaveDivider color="hsl(var(--secondary) / 0.4)" />
       </section>
 
-      {/* Testimonials */}
+      {/* Testimonials — Dynamic from Database */}
       <section className="bg-secondary/40 section-padding">
         <div className="mx-auto max-w-7xl">
           <ScrollReveal>
@@ -270,36 +279,51 @@ const HomePage = () => {
               <h2 className="mt-3 font-heading text-3xl font-bold text-foreground sm:text-4xl">What Clients Say</h2>
             </div>
           </ScrollReveal>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.slice(0, 3).map((t, i) => (
-              <ScrollReveal key={t.name} delay={i * 100}>
-                <div className="h-full rounded-2xl bg-card p-6 shadow-[var(--card-shadow)] transition-all duration-300 hover:shadow-[var(--card-shadow-hover)] hover:-translate-y-1">
-                  <div className="flex gap-0.5">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground italic">"{t.text}"</p>
-                  <p className="mt-4 text-sm font-semibold text-foreground">{t.name}</p>
+
+          {loadingTestimonials ? (
+            <div className="mt-12 flex justify-center">
+              <span className="h-8 w-8 animate-spin rounded-full border-4 border-primary/40 border-t-primary" />
+            </div>
+          ) : testimonials.length === 0 ? (
+            <ScrollReveal>
+              <p className="mt-12 text-center text-muted-foreground text-lg">No testimonials yet.</p>
+            </ScrollReveal>
+          ) : (
+            <>
+              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {testimonials.slice(0, 3).map((t, i) => (
+                  <ScrollReveal key={t.id} delay={i * 100}>
+                    <div className="h-full rounded-2xl bg-card p-6 shadow-[var(--card-shadow)] transition-all duration-300 hover:shadow-[var(--card-shadow-hover)] hover:-translate-y-1">
+                      <div className="flex gap-0.5">
+                        {Array.from({ length: t.rating }).map((_, j) => (
+                          <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                        ))}
+                      </div>
+                      <p className="mt-4 text-sm leading-relaxed text-muted-foreground italic">"{t.text}"</p>
+                      <p className="mt-4 text-sm font-semibold text-foreground">{t.name}</p>
+                    </div>
+                  </ScrollReveal>
+                ))}
+              </div>
+              {testimonials.length > 3 && (
+                <div className="mt-6 grid gap-6 sm:grid-cols-2 max-w-3xl mx-auto">
+                  {testimonials.slice(3).map((t, i) => (
+                    <ScrollReveal key={t.id} delay={(i + 3) * 100}>
+                      <div className="h-full rounded-2xl bg-card p-6 shadow-[var(--card-shadow)] transition-all duration-300 hover:shadow-[var(--card-shadow-hover)] hover:-translate-y-1">
+                        <div className="flex gap-0.5">
+                          {Array.from({ length: t.rating }).map((_, j) => (
+                            <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                          ))}
+                        </div>
+                        <p className="mt-4 text-sm leading-relaxed text-muted-foreground italic">"{t.text}"</p>
+                        <p className="mt-4 text-sm font-semibold text-foreground">{t.name}</p>
+                      </div>
+                    </ScrollReveal>
+                  ))}
                 </div>
-              </ScrollReveal>
-            ))}
-          </div>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-2 max-w-3xl mx-auto">
-            {testimonials.slice(3).map((t, i) => (
-              <ScrollReveal key={t.name} delay={(i + 3) * 100}>
-                <div className="h-full rounded-2xl bg-card p-6 shadow-[var(--card-shadow)] transition-all duration-300 hover:shadow-[var(--card-shadow-hover)] hover:-translate-y-1">
-                  <div className="flex gap-0.5">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground italic">"{t.text}"</p>
-                  <p className="mt-4 text-sm font-semibold text-foreground">{t.name}</p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+              )}
+            </>
+          )}
         </div>
       </section>
 
@@ -321,11 +345,11 @@ const HomePage = () => {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-base font-bold text-[hsl(174,50%,30%)] shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.03] active:scale-[0.97]"
               >
-                <MessageCircle className="h-5 w-5" /> Book a Free Consultation
+                <MessageCircle className="h-5 w-5" /> Book a Session
               </a>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-white/40 px-8 py-4 text-base font-semibold transition-all duration-200 hover:bg-white/10 hover:border-white/70 active:scale-[0.97]"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-white/40 px-8 py-4 text-base font-semibold text-white transition-all duration-200 hover:bg-white/10 hover:border-white/70 active:scale-[0.97]"
               >
                 Contact Me <ArrowRight className="h-5 w-5" />
               </Link>
