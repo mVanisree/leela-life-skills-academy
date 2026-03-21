@@ -300,19 +300,23 @@ const Sidebar = ({ tab, setTab, onLogout, open, setOpen }: {
 const ProductForm = ({ item, onSave, onCancel }: { item: Product | null; onSave: (p: Omit<Product, "id"> & { id?: string }) => void; onCancel: () => void }) => {
   const [name, setName] = useState(item?.name || "");
   const [price, setPrice] = useState(item?.price?.toString() || "");
+  const [strikedPrice, setStrikedPrice] = useState(item?.striked_price?.toString() || "");
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [description, setDescription] = useState(item?.description || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), image_url: imageUrl, description });
+    onSave({ ...(item?.id ? { id: item.id } : {}), name, price: Number(price), striked_price: Number(strikedPrice) || 0, image_url: imageUrl, description });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
       <h3 className="font-heading text-lg font-semibold text-foreground">{item ? "Edit Product" : "Add Product"}</h3>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Product Name" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
-      <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Actual Price (₹)" type="number" required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+        <input value={strikedPrice} onChange={e => setStrikedPrice(e.target.value)} placeholder="Original Price / MRP (₹)" type="number" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40" />
+      </div>
       <ImageUpload currentUrl={imageUrl} onUploaded={setImageUrl} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} required className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
       <div className="flex flex-wrap gap-2">
