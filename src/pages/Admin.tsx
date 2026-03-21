@@ -24,6 +24,7 @@ interface Program {
   id: string;
   title: string;
   price: number;
+  striked_price: number;
   image_url: string;
   description: string;
   duration: string;
