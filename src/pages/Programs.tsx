@@ -50,8 +50,12 @@ const ProgramsPage = () => {
                         </span>
                       )}
                     </div>
-                    <span className="text-2xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
-                  </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
+                      {p.striked_price > 0 && p.striked_price > p.price && (
+                        <span className="text-base text-muted-foreground line-through whitespace-nowrap">₹{p.striked_price}</span>
+                      )}
+                    </div>
                   <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
 
                   {p.reviews && p.reviews.length > 0 && (

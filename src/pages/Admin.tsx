@@ -531,8 +531,12 @@ const ProgramsView = ({ programs, reload }: { programs: Program[]; reload: () =>
                 <h3 className="font-heading text-lg font-semibold text-foreground">{p.title}</h3>
                 {p.duration && <span className="mt-1 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{p.duration}</span>}
               </div>
-              <span className="text-xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
-            </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-xl font-bold text-primary whitespace-nowrap">₹{p.price}</span>
+                {p.striked_price > 0 && p.striked_price > p.price && (
+                  <span className="text-sm text-muted-foreground line-through whitespace-nowrap">₹{p.striked_price}</span>
+                )}
+              </div>
             <p className="mt-3 flex-1 text-sm text-muted-foreground line-clamp-3">{p.description}</p>
             {p.reviews?.length > 0 && (
               <div className="mt-4 space-y-2 border-t border-border pt-3">
