@@ -459,7 +459,12 @@ const ProductsView = ({ products, reload }: { products: Product[]; reload: () =>
               <h3 className="font-semibold text-foreground line-clamp-1">{p.name}</h3>
               <p className="mt-1 flex-1 text-xs text-muted-foreground line-clamp-2">{p.description}</p>
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-lg font-bold text-primary">₹{p.price}</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-lg font-bold text-primary">₹{p.price}</span>
+                  {p.striked_price > 0 && p.striked_price > p.price && (
+                    <span className="text-sm text-muted-foreground line-through">₹{p.striked_price}</span>
+                  )}
+                </div>
                 <div className="flex gap-1">
                   <button onClick={() => { setEditing(p); setShowForm(true); }} className="rounded-lg p-2 text-muted-foreground hover:bg-secondary transition-colors"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setDeleteId(p.id)} className="rounded-lg p-2 text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="h-4 w-4" /></button>
