@@ -38,11 +38,11 @@ const ProgramsPage = () => {
 
       <section className="section-padding">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
             {programs.map((p, i) => (
               <ScrollReveal key={p.id} delay={i * 100}>
-                <div className="flex h-full flex-col rounded-2xl bg-card p-6 shadow-[var(--card-shadow)] border border-border/50 transition-shadow duration-300 hover:shadow-[var(--card-shadow-hover)] sm:p-8">
-                  <div className="flex items-start justify-between gap-4">
+                <div className="flex h-full flex-col rounded-2xl bg-card p-5 shadow-[var(--card-shadow)] border border-border/50 transition-shadow duration-300 hover:shadow-[var(--card-shadow-hover)] sm:p-8">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div>
                       <h3 className="font-heading text-xl font-semibold text-foreground">{p.title}</h3>
                       {p.duration && (
@@ -81,7 +81,7 @@ const ProgramsPage = () => {
                     href={whatsappLink(`Hii Leela mam, I want to join ${p.title}`)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-hero-gradient px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:brightness-110 active:scale-[0.97]"
+                    className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-hero-gradient px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:brightness-110 active:scale-[0.97] w-full sm:w-auto"
                   >
                     Enroll Now <ArrowRight className="h-4 w-4" />
                   </a>

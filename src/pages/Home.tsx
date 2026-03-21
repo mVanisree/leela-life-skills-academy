@@ -71,13 +71,13 @@ const HomePage = () => {
   return (
     <div className="overflow-hidden">
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-[hsl(174,50%,36%)] via-[hsl(160,40%,40%)] to-[hsl(145,35%,48%)] text-primary-foreground">
+      <section className="relative bg-gradient-to-br from-[hsl(221,83%,53%)] via-[hsl(217,91%,60%)] to-[hsl(199,89%,48%)] text-primary-foreground">
         <div className="absolute top-20 -left-32 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute bottom-10 right-0 h-80 w-80 rounded-full bg-[hsl(145,35%,48%)]/30 blur-3xl" />
+        <div className="absolute bottom-10 right-0 h-80 w-80 rounded-full bg-[hsl(199,89%,48%)]/30 blur-3xl" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:py-32">
-          <div className="flex flex-col items-center gap-12 lg:flex-row lg:gap-16">
+        <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-28 lg:py-32">
+          <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-16">
             <div className="flex-1 text-center lg:text-left">
               <ScrollReveal>
                 <span className="inline-block rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest backdrop-blur-sm">
@@ -85,38 +85,38 @@ const HomePage = () => {
                 </span>
               </ScrollReveal>
               <ScrollReveal delay={80}>
-                <h1 className="mt-6 font-heading text-5xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl" style={{ textWrap: "balance", lineHeight: "1.05" }}>
+                <h1 className="mt-5 font-heading text-4xl font-bold leading-[1.08] sm:text-5xl lg:text-7xl" style={{ textWrap: "balance" }}>
                   M. Leela Koteswari
                 </h1>
               </ScrollReveal>
               <ScrollReveal delay={140}>
-                <p className="mt-4 text-xl font-medium text-white/90 sm:text-2xl lg:text-3xl" style={{ textWrap: "balance" }}>
+                <p className="mt-3 text-lg font-medium text-white/90 sm:text-2xl lg:text-3xl" style={{ textWrap: "balance" }}>
                   Transform Your Mind – Transform Your Life
                 </p>
               </ScrollReveal>
               <ScrollReveal delay={200}>
-                <ul className="mt-6 space-y-2 text-white/80">
+                <ul className="mt-5 space-y-2 text-white/80">
                   {["Women Emotional Healing", "Relationship Coaching", "Parenting & Child EQ", "Break free from Hurt, Guilt & Past"].map((s) => (
                     <li key={s} className="flex items-center gap-2.5 justify-center lg:justify-start">
                       <span className="h-2 w-2 rounded-full bg-white/60 shrink-0" />
-                      <span className="text-base">{s}</span>
+                      <span className="text-sm sm:text-base">{s}</span>
                     </li>
                   ))}
                 </ul>
               </ScrollReveal>
               <ScrollReveal delay={280}>
-                <div className="mt-8 flex flex-wrap gap-3 justify-center lg:justify-start">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-3 sm:justify-center lg:justify-start">
                   <a
                     href="https://wa.me/918309365468?text=I%20want%20to%20book%20a%20session"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[hsl(174,50%,30%)] shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.03] active:scale-[0.97]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[hsl(221,83%,53%)] shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.03] active:scale-[0.97] w-full sm:w-auto"
                   >
                     <MessageCircle className="h-4 w-4" /> Book Session
                   </a>
                   <Link
                     to="/programs"
-                    className="inline-flex items-center gap-2 rounded-full border-2 border-white/40 px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-white/10 hover:border-white/70 active:scale-[0.97]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/40 px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-white/10 hover:border-white/70 active:scale-[0.97] w-full sm:w-auto"
                   >
                     View Programs <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -126,8 +126,8 @@ const HomePage = () => {
 
             <ScrollReveal delay={160} className="shrink-0">
               <div className="relative">
-                <div className="absolute inset-0 rounded-full bg-white/20 blur-2xl scale-110" />
-                <div className="relative h-72 w-72 overflow-hidden rounded-full border-4 border-white/30 shadow-2xl sm:h-80 sm:w-80 lg:h-96 lg:w-96">
+                <div className="absolute inset-0 rounded-full bg-[hsl(199,89%,48%)]/30 blur-2xl scale-110" />
+                <div className="relative h-60 w-60 overflow-hidden rounded-full border-4 border-white/30 shadow-2xl sm:h-80 sm:w-80 lg:h-96 lg:w-96">
                   <img src={profileImg} alt="M. Leela Koteswari" className="h-full w-full object-cover object-top" />
                 </div>
               </div>
@@ -214,8 +214,8 @@ const HomePage = () => {
       </section>
 
       {/* Programs Preview — Dynamic from Database */}
-      <section className="relative bg-gradient-to-br from-[hsl(174,50%,36%)] to-[hsl(145,35%,48%)] text-primary-foreground">
-        <WaveDivider flip color="hsl(174, 50%, 36%)" className="absolute -top-[1px] left-0" />
+      <section className="relative bg-gradient-to-br from-[hsl(221,83%,53%)] to-[hsl(199,89%,48%)] text-primary-foreground">
+        <WaveDivider flip color="hsl(221, 83%, 53%)" className="absolute -top-[1px] left-0" />
         <div className="section-padding relative">
           <div className="absolute top-20 right-10 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
           <div className="mx-auto max-w-7xl">
@@ -257,7 +257,7 @@ const HomePage = () => {
                   <div className="mt-10 text-center">
                     <Link
                       to="/programs"
-                      className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[hsl(174,50%,30%)] shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.03] active:scale-[0.97]"
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[hsl(221,83%,53%)] shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.03] active:scale-[0.97]"
                     >
                       View All Programs <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -328,9 +328,9 @@ const HomePage = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="relative bg-gradient-to-r from-[hsl(174,50%,36%)] to-[hsl(145,35%,48%)] text-primary-foreground">
+      <section className="relative bg-gradient-to-r from-[hsl(221,83%,53%)] to-[hsl(199,89%,48%)] text-primary-foreground">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.08),transparent_70%)]" />
-        <div className="relative mx-auto max-w-4xl px-4 py-20 sm:py-24 text-center">
+        <div className="relative mx-auto max-w-4xl px-5 py-16 sm:py-24 text-center">
           <ScrollReveal>
             <h2 className="font-heading text-3xl font-bold sm:text-4xl lg:text-5xl" style={{ textWrap: "balance", lineHeight: "1.15" }}>
               Ready to Transform Your Life?
@@ -338,18 +338,18 @@ const HomePage = () => {
             <p className="mx-auto mt-5 max-w-xl text-lg text-white/80">
               Take the first step towards healing, growth, and unlocking your true potential. Book a session today.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4 justify-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 sm:justify-center">
               <a
                 href="https://wa.me/918309365468?text=I%20want%20to%20book%20a%20session"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-base font-bold text-[hsl(174,50%,30%)] shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.03] active:scale-[0.97]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-base font-bold text-[hsl(221,83%,53%)] shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.03] active:scale-[0.97] w-full sm:w-auto"
               >
                 <MessageCircle className="h-5 w-5" /> Book a Session
               </a>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-white/40 px-8 py-4 text-base font-semibold text-white transition-all duration-200 hover:bg-white/10 hover:border-white/70 active:scale-[0.97]"
+                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/40 px-8 py-4 text-base font-semibold text-white transition-all duration-200 hover:bg-white/10 hover:border-white/70 active:scale-[0.97] w-full sm:w-auto"
               >
                 Contact Me <ArrowRight className="h-5 w-5" />
               </Link>
