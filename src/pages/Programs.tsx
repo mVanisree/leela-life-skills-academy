@@ -56,6 +56,7 @@ const ProgramsPage = () => {
                         <span className="text-base text-muted-foreground line-through whitespace-nowrap">₹{p.striked_price}</span>
                       )}
                     </div>
+                  </div>
                   <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
 
                   {p.reviews && p.reviews.length > 0 && (

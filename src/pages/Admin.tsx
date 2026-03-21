@@ -537,6 +537,7 @@ const ProgramsView = ({ programs, reload }: { programs: Program[]; reload: () =>
                   <span className="text-sm text-muted-foreground line-through whitespace-nowrap">₹{p.striked_price}</span>
                 )}
               </div>
+            </div>
             <p className="mt-3 flex-1 text-sm text-muted-foreground line-clamp-3">{p.description}</p>
             {p.reviews?.length > 0 && (
               <div className="mt-4 space-y-2 border-t border-border pt-3">
