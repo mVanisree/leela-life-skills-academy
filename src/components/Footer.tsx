@@ -1,0 +1,79 @@
+import { Link } from "react-router-dom";
+import { Mail, Phone, Youtube, Instagram, Facebook } from "lucide-react";
+
+export const Footer = () => (
+  <footer className="border-t border-border bg-foreground text-primary-foreground">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Brand */}
+        <div>
+          <h3 className="font-heading text-xl font-semibold">Leela Life Skills Academy</h3>
+          <p className="mt-3 text-sm leading-relaxed opacity-75">
+            Unlock your potential through psychology-based coaching, emotional healing, and personal transformation.
+          </p>
+        </div>
+
+        {/* Quick Links */}
+        <div>
+          <h4 className="font-heading text-sm font-semibold uppercase tracking-wider opacity-60">Quick Links</h4>
+          <ul className="mt-4 space-y-2">
+            {[
+              { to: "/", label: "Home" },
+              { to: "/about", label: "About" },
+              { to: "/products", label: "Products" },
+              { to: "/programs", label: "Programs" },
+              { to: "/contact", label: "Contact" },
+            ].map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="text-sm opacity-75 transition-opacity hover:opacity-100">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Contact */}
+        <div>
+          <h4 className="font-heading text-sm font-semibold uppercase tracking-wider opacity-60">Contact</h4>
+          <ul className="mt-4 space-y-3">
+            <li className="flex items-center gap-2 text-sm opacity-75">
+              <Mail className="h-4 w-4 shrink-0" /> mleelakoteswari@gmail.com
+            </li>
+            <li className="flex items-center gap-2 text-sm opacity-75">
+              <Phone className="h-4 w-4 shrink-0" /> 8309365468
+            </li>
+            <li className="text-sm opacity-75">Online / Offline Sessions</li>
+          </ul>
+        </div>
+
+        {/* Social */}
+        <div>
+          <h4 className="font-heading text-sm font-semibold uppercase tracking-wider opacity-60">Follow Us</h4>
+          <div className="mt-4 flex gap-3">
+            {[
+              { href: "https://youtube.com/@leelalifeskillsacademy9l?si=mUxDJy__plTE4ou8", icon: Youtube, label: "YouTube" },
+              { href: "https://www.instagram.com/leela_koteswari", icon: Instagram, label: "Instagram" },
+              { href: "https://www.facebook.com/share/1Au5DY4s3z/", icon: Facebook, label: "Facebook" },
+            ].map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20"
+                aria-label={s.label}
+              >
+                <s.icon className="h-5 w-5" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-10 border-t border-primary-foreground/10 pt-6 text-center text-xs opacity-50">
+        © {new Date().getFullYear()} Leela Life Skills Academy. All rights reserved.
+      </div>
+    </div>
+  </footer>
+);
