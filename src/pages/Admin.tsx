@@ -93,12 +93,17 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
   const [signupPassword, setSignupPassword] = useState("");
   const [signingUp, setSigningUp] = useState(false);
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignup = async () => {
     setSigningUp(true);
     const { data, error } = await supabase.auth.signUp({ email: signupEmail, password: signupPassword });
-    if (error) toast.error(error.message);
-    else if (data.user) { toast.success("Account created!"); onLogin(data.user); }
+    if (error) {
+      toast.error(error.message);
+    } else if (data.user) {
+      toast.success("Account created! You can now sign in.");
+      setEmail(signupEmail);
+      setPassword(signupPassword);
+      setShowSignup(false);
+    }
     setSigningUp(false);
   };
 
@@ -188,16 +193,16 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
             {showSignup ? "Cancel" : "Create Admin Account (Temporary)"}
           </button>
           {showSignup && (
-            <form onSubmit={handleSignup} className="mt-3 space-y-3">
+            <div className="mt-3 space-y-3">
               <input type="email" placeholder="Email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} required
                 className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
               <input type="password" placeholder="Password (min 6 chars)" value={signupPassword} onChange={e => setSignupPassword(e.target.value)} required
                 className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
-              <button type="submit" disabled={signingUp}
+              <button type="button" onClick={handleSignup} disabled={signingUp}
                 className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground transition-all active:scale-[0.97] disabled:opacity-60">
                 {signingUp ? "Creating…" : "Sign Up"}
               </button>
-            </form>
+            </div>
           )}
         </div>
       </form>
