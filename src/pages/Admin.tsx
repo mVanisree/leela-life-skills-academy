@@ -88,10 +88,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [sending, setSending] = useState(false);
-  const [showSignup, setShowSignup] = useState(false);
-  const [signupEmail, setSignupEmail] = useState("");
-  const [signupPassword, setSignupPassword] = useState("");
-  const [signingUp, setSigningUp] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,19 +102,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
     setLoading(false);
   };
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (signupPassword.length < 6) { toast.error("Password must be at least 6 characters"); return; }
-    setSigningUp(true);
-    const { data, error } = await supabase.auth.signUp({ email: signupEmail, password: signupPassword });
-    if (error) {
-      toast.error(error.message);
-    } else if (data.user) {
-      toast.success("Account created! You are now logged in.");
-      onLogin(data.user);
-    }
-    setSigningUp(false);
-  };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,32 +119,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
     setSending(false);
   };
 
-  if (showSignup) {
-    return (
-      <div className="flex min-h-[80vh] items-center justify-center px-4">
-        <form onSubmit={handleSignup} className="w-full max-w-md space-y-5 rounded-2xl bg-card p-8 shadow-lg border border-border">
-          <div className="text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-              <LayoutDashboard className="h-7 w-7 text-primary" />
-            </div>
-            <h1 className="font-heading text-2xl font-bold text-foreground">Create Admin Account</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Temporary signup — remove after registration</p>
-          </div>
-          <input type="email" placeholder="Email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} required
-            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
-          <input type="password" placeholder="Password" value={signupPassword} onChange={e => setSignupPassword(e.target.value)} required
-            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
-          <button type="submit" disabled={signingUp}
-            className="w-full rounded-xl bg-hero-gradient py-3 text-sm font-semibold text-primary-foreground transition-all active:scale-[0.97] disabled:opacity-60">
-            {signingUp ? "Creating…" : "Create Account"}
-          </button>
-          <button type="button" onClick={() => setShowSignup(false)} className="w-full text-sm text-primary hover:underline">
-            Back to Login
-          </button>
-        </form>
-      </div>
-    );
-  }
 
   if (showForgot) {
     return (
@@ -212,9 +169,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
         </button>
         <button type="button" onClick={() => setShowForgot(true)} className="w-full text-sm text-primary hover:underline">
           Forgot Password?
-        </button>
-        <button type="button" onClick={() => setShowSignup(true)} className="w-full text-sm text-amber-600 hover:underline font-medium">
-          ⚠️ Create Admin Account (Temporary)
         </button>
       </form>
     </div>
