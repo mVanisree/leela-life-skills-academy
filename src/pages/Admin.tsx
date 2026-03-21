@@ -88,23 +88,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [sending, setSending] = useState(false);
-  const [showSignup, setShowSignup] = useState(false);
-  const [signupEmail, setSignupEmail] = useState("");
-  const [signupPassword, setSignupPassword] = useState("");
-  const [signingUp, setSigningUp] = useState(false);
-
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSigningUp(true);
-    const { data, error } = await supabase.auth.signUp({ email: signupEmail, password: signupPassword });
-    if (error) {
-      toast.error(error.message);
-    } else if (data.user) {
-      toast.success("Account created! You are now logged in.");
-      onLogin(data.user);
-    }
-    setSigningUp(false);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,23 +170,6 @@ const LoginForm = ({ onLogin }: { onLogin: (u: User) => void }) => {
         <button type="button" onClick={() => setShowForgot(true)} className="w-full text-sm text-primary hover:underline">
           Forgot Password?
         </button>
-        <div className="border-t border-border pt-4">
-          <button type="button" onClick={() => setShowSignup(!showSignup)} className="w-full text-sm text-primary hover:underline">
-            {showSignup ? "Hide Signup" : "Create Admin Account (Temporary)"}
-          </button>
-          {showSignup && (
-            <form onSubmit={handleSignup} className="mt-3 space-y-3">
-              <input type="email" placeholder="Email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} required
-                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
-              <input type="password" placeholder="Password" value={signupPassword} onChange={e => setSignupPassword(e.target.value)} required
-                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 transition" />
-              <button type="submit" disabled={signingUp}
-                className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground transition-all active:scale-[0.97] disabled:opacity-60">
-                {signingUp ? "Creating…" : "Sign Up"}
-              </button>
-            </form>
-          )}
-        </div>
       </form>
     </div>
   );
