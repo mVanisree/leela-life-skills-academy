@@ -420,6 +420,18 @@ const ProductsView = ({ products, reload }: { products: Product[]; reload: () =>
             <div className="flex flex-1 flex-col p-4">
               <h3 className="font-semibold text-foreground line-clamp-1">{p.name}</h3>
               <p className="mt-1 flex-1 text-xs text-muted-foreground line-clamp-2">{p.description}</p>
+              {p.reviews?.length > 0 && (
+                <div className="mt-2 space-y-1 border-t border-border pt-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reviews ({p.reviews.length})</p>
+                  {p.reviews.slice(0, 2).map((r, i) => (
+                    <div key={i} className="rounded-lg bg-secondary/50 p-1.5">
+                      <div className="flex gap-0.5">{Array.from({ length: r.rating }).map((_, j) => <Star key={j} className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />)}</div>
+                      <p className="text-[11px] text-muted-foreground italic">"{r.text}"</p>
+                      <p className="text-[11px] font-semibold text-foreground">{r.name}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="mt-3 flex items-center justify-between">
                 <div className="flex items-baseline gap-2">
                   <span className="text-lg font-bold text-primary">₹{p.price}</span>
