@@ -22,7 +22,7 @@ const whyChoose = [
   { icon: Brain, title: "Science-Backed Methods", desc: "EFT, Ho'oponopono, Law of Attraction & subconscious mind techniques." },
   { icon: Target, title: "Goal-Oriented Approach", desc: "Clear roadmaps for money, health, relationships & career transformation." },
   { icon: Lightbulb, title: "Personalized Sessions", desc: "One-to-one counseling tailored to your unique life situations." },
-  { icon: Award, title: "10+ Years Experience", desc: "A decade of transforming lives across all age groups." },
+  { icon: Award, title: "Proven Track Record", desc: "A decade of transforming lives across all age groups." },
   { icon: Clock, title: "Flexible Scheduling", desc: "Online & offline sessions that fit your busy lifestyle." },
 ];
 
