@@ -490,7 +490,7 @@ const ProgramsView = ({ programs, reload }: { programs: Program[]; reload: () =>
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const handleSave = async (p: Omit<Program, "id"> & { id?: string }) => {
-    const payload = { title: p.title, price: p.price, image_url: p.image_url, description: p.description, duration: p.duration, reviews: p.reviews as any };
+    const payload = { title: p.title, price: p.price, striked_price: p.striked_price, image_url: p.image_url, description: p.description, duration: p.duration, reviews: p.reviews as any };
     if (p.id) {
       const { error } = await supabase.from("programs").update(payload).eq("id", p.id);
       if (error) { toast.error("Failed to update"); return; }
