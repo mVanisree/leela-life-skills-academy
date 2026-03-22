@@ -95,6 +95,7 @@ const ProgramsPage = () => {
                   >
                     Enroll Now <ArrowRight className="h-4 w-4" />
                   </a>
+                  </div>
                 </div>
               </ScrollReveal>
             ))}
