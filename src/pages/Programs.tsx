@@ -41,7 +41,17 @@ const ProgramsPage = () => {
           <div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
             {programs.map((p, i) => (
               <ScrollReveal key={p.id} delay={i * 100}>
-                <div className="flex h-full flex-col rounded-2xl bg-card p-5 shadow-[var(--card-shadow)] border border-border/50 transition-shadow duration-300 hover:shadow-[var(--card-shadow-hover)] sm:p-8">
+                <div className="flex h-full flex-col rounded-2xl bg-card shadow-[var(--card-shadow)] border border-border/50 transition-shadow duration-300 hover:shadow-[var(--card-shadow-hover)] overflow-hidden">
+                  {p.image_url ? (
+                    <div className="aspect-video w-full overflow-hidden bg-secondary">
+                      <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="aspect-video w-full bg-secondary flex items-center justify-center text-muted-foreground">
+                      <span className="text-sm">No image</span>
+                    </div>
+                  )}
+                  <div className="flex flex-col p-5 sm:p-8 flex-1">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div>
                       <h3 className="font-heading text-xl font-semibold text-foreground">{p.title}</h3>
@@ -85,6 +95,7 @@ const ProgramsPage = () => {
                   >
                     Enroll Now <ArrowRight className="h-4 w-4" />
                   </a>
+                  </div>
                 </div>
               </ScrollReveal>
             ))}
